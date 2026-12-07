@@ -4,16 +4,21 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::time::{Duration, Instant};
+#[cfg(target_os = "linux")]
+use std::time::Duration;
+use std::time::Instant;
 
 use anyhow::{Context, Result, anyhow, bail};
 use clap::{Parser, Subcommand, ValueEnum};
-use frameline_capture::{CaptureConfig, CaptureSourceInfo, default_backend};
+#[cfg(target_os = "linux")]
+use frameline_capture::CaptureConfig;
+use frameline_capture::{CaptureSourceInfo, default_backend};
+#[cfg(target_os = "linux")]
+use frameline_core::{AutoZoomConfig, MonitorGeometry, generate_auto_zoom_blocks};
 use frameline_core::{
-    AspectRatio, AutoZoomConfig, BackgroundStyle, CameraTrackEvaluator, GradientPreset,
-    MonitorGeometry, MouseButton, Project, ProjectBundle, SourceMedia, TelemetryEvent,
-    TelemetryKind, TimelineMapper, ZoomBlock, ZoomSource, ZoomTarget, generate_auto_zoom_blocks,
-    sample_cursor_at, smooth_telemetry_track,
+    AspectRatio, BackgroundStyle, CameraTrackEvaluator, GradientPreset, MouseButton, Project,
+    ProjectBundle, SourceMedia, TelemetryEvent, TelemetryKind, TimelineMapper, ZoomBlock,
+    ZoomSource, ZoomTarget, sample_cursor_at, smooth_telemetry_track,
 };
 use frameline_encode::{
     EncodeConfig, ExportPreset, RawVideoDecoder, StreamingEncoder, VideoCodec,

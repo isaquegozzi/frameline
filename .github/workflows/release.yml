@@ -1,0 +1,167 @@
+name: Frameline Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and attach artifacts to (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-linux:
+    name: Release — Linux x86_64 (.deb, .AppImage, .tar.gz)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config clang libclang-dev cmake \
+            libpipewire-0.3-dev libspa-0.2-dev ffmpeg \
+            libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev patchelf fuse libfuse2
+      - name: Build CLI & Studio Frontend
+        run: |
+          cargo build --release --bin frameline
+          cd apps/desktop
+          pnpm install --frozen-lockfile || pnpm install
+          pnpm build
+      - name: Build Linux .deb & AppImage
+        working-directory: apps/desktop
+        run: pnpm tauri build --bundles deb,appimage
+      - name: Package portable Linux tarball
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          mkdir -p dist-release/frameline-linux-x86_64
+          cp apps/desktop/src-tauri/target/release/frameline-desktop dist-release/frameline-linux-x86_64/
+          cp target/release/frameline dist-release/frameline-linux-x86_64/
+          cp apps/desktop/src-tauri/icons/icon.png dist-release/frameline-linux-x86_64/frameline.png
+          cp LICENSE README.md dist-release/frameline-linux-x86_64/
+          cat > dist-release/frameline-linux-x86_64/install.sh <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/256x256/apps"
+          install -m 0755 "$DIR/frameline-desktop" "$HOME/.local/bin/frameline-desktop"
+          install -m 0755 "$DIR/frameline" "$HOME/.local/bin/frameline"
+          install -m 0644 "$DIR/frameline.png" "$HOME/.local/share/icons/hicolor/256x256/apps/frameline.png"
+          cat > "$HOME/.local/share/applications/frameline.desktop" <<DESKTOP
+          [Desktop Entry]
+          Version=1.0
+          Type=Application
+          Name=Frameline
+          GenericName=Screen Recorder & Demo Studio
+          Comment=Native Rust + wgpu screen recorder and demo studio
+          Exec=$HOME/.local/bin/frameline-desktop
+          TryExec=$HOME/.local/bin/frameline-desktop
+          Icon=$HOME/.local/share/icons/hicolor/256x256/apps/frameline.png
+          Terminal=false
+          Categories=AudioVideo;Video;Recorder;
+          Keywords=screen;recorder;video;studio;capture;demo;
+          StartupWMClass=frameline-desktop
+          StartupNotify=true
+          DESKTOP
+          command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$HOME/.local/share/applications" || true
+          echo "Installed Frameline to ~/.local/bin and ~/.local/share/applications/frameline.desktop"
+          EOF
+          chmod +x dist-release/frameline-linux-x86_64/install.sh
+          tar -czf "dist-release/frameline-${TAG}-linux-x86_64.tar.gz" -C dist-release frameline-linux-x86_64
+      - name: Upload Linux release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Frameline $TAG" --generate-notes
+          gh release upload "$TAG" \
+            dist-release/*.tar.gz \
+            apps/desktop/src-tauri/target/release/bundle/deb/*.deb \
+            apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage \
+            --clobber
+
+  build-windows:
+    name: Release — Windows x86_64 (.msi)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: Build Studio Frontend & Windows .msi
+        working-directory: apps/desktop
+        run: |
+          pnpm install --frozen-lockfile || pnpm install
+          pnpm build
+          pnpm tauri build --bundles msi
+      - name: Upload Windows release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Frameline $TAG" --generate-notes
+          gh release upload "$TAG" apps/desktop/src-tauri/target/release/bundle/msi/*.msi --clobber
+
+  build-macos:
+    name: Release — macOS Apple Silicon (.dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: Build Studio Frontend & macOS .dmg
+        working-directory: apps/desktop
+        run: |
+          pnpm install --frozen-lockfile || pnpm install
+          pnpm build
+          pnpm tauri build --bundles dmg
+      - name: Upload macOS release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Frameline $TAG" --generate-notes
+          gh release upload "$TAG" apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg --clobber

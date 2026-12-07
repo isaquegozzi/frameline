@@ -1,12 +1,16 @@
 use std::env;
 use std::fs;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use std::io::Write;
 use std::path::{Path, PathBuf};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 use std::thread::{self, JoinHandle};
-use std::time::{Duration, Instant};
+#[cfg(target_os = "linux")]
+use std::time::Duration;
+use std::time::Instant;
 
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::{Local, Utc};
@@ -1497,6 +1501,7 @@ fn execute_export(
 /// Fast integer-step RGBA downsampler (target width `<= max_width`, preserving aspect ratio).
 /// Uses a fast 2x2 box average within each `step x step` cell when `step >= 2` so live PipeWire
 /// screen text remains crisp at ~15fps without heavy CPU overhead.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(crate) fn downscale_rgba_preview(
     src: &[u8],
     src_w: u32,
@@ -1555,6 +1560,7 @@ pub(crate) fn downscale_rgba_preview(
     Some((dst_w, dst_h, out))
 }
 
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub(crate) fn apply_auto_aspect_ratio(project: &mut Project, src_width: u32, src_height: u32) {
     if src_height > src_width {
         project.canvas.aspect_ratio = AspectRatio::Ratio9x16;
