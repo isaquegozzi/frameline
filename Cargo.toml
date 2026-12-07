@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/frameline-core",
+    "crates/frameline-capture",
+    "crates/frameline-render",
+    "crates/frameline-encode",
+    "crates/frameline-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+all = { level = "warn", priority = -1 }
+
+[workspace.dependencies]
+anyhow = "1.0"
+bytemuck = { version = "1.22", features = ["derive"] }
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive"] }
+glam = "0.30"
+png = "0.17"
+pollster = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.44", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1.16", features = ["v4", "serde"] }
+wgpu = "25.0"
+
+frameline-core = { path = "crates/frameline-core" }
+frameline-capture = { path = "crates/frameline-capture" }
+frameline-render = { path = "crates/frameline-render" }
+frameline-encode = { path = "crates/frameline-encode" }

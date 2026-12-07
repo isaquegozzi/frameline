@@ -1,0 +1,15 @@
+target/
+**/*.rs.bk
+*.frameline/
+*.mp4
+*.mkv
+*.webm
+*.gif
+*.png
+!docs/**/*.png
+!apps/desktop/src-tauri/icons/*.png
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*

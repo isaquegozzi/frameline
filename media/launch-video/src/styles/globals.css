@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  /* Surface Elevation Ladder (DESIGN.md — Darkroom Optical Instrument) */
+  --stage-canvas: #0B0C0E;
+  --rack-surface: #131519;
+  --control-surface: #1C1F26;
+  --control-surface-hover: #242832;
+  --control-inset: #0E1014;
+  --popover-surface: #181B22;
+
+  /* Borders & Hairlines */
+  --hairline-subtle: rgba(255, 255, 255, 0.06);
+  --hairline-default: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --hairline-focus: rgba(214, 228, 255, 0.55);
+
+  /* Ink Hierarchy (WCAG AA >= 5.4:1) */
+  --ink-primary: #F2F4F8;
+  --ink-secondary: #A1A7B5;
+  --ink-muted: #858D9D;
+  --ink-disabled: #555C6B;
+
+  /* Intentional Functional Accents */
+  --cta-primary-bg: #F2F4F8;
+  --cta-primary-fg: #0B0C0E;
+  --record-crimson: #C62E34;
+  --zoom-pill-bg: #182232;
+  --zoom-pill-bg-selected: #263448;
+  --zoom-pill-fg: #B7CEFB;
+  --zoom-pill-fg-selected: #D6E4FF;
+  --zoom-pill-border: rgba(183, 206, 251, 0.24);
+  --slider-track: #272B35;
+  --slider-fill: #D6E4FF;
+
+  /* Offline Self-Hosted Typography */
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Concentric Radii */
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --ring-popover: 0 0 0 1px var(--hairline-strong), 0 16px 40px -12px rgba(0, 0, 0, 0.65);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--stage-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

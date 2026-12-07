@@ -1,0 +1,35 @@
+{
+  "measured_at": "2026-12-07T17:08:07Z",
+  "host": {
+    "os": "Omarchy",
+    "session": "wayland / Hyprland",
+    "cpu": "AMD Ryzen 5 5600G with Radeon Graphics",
+    "gpu": "NVIDIA GeForce RTX 3060"
+  },
+  "frameline": {
+    "stack": "Rust + wgpu (Vulkan) + Tauri 2",
+    "desktop_binary_mb": 15.4,
+    "cli_binary_mb": 15.6,
+    "cold_start_ms": 9.0,
+    "idle_ram_mb": 8.5,
+    "idle_private_heap_mb": 1.1,
+    "gpu_warm_ram_mb": 466.6,
+    "idle_cpu_percent": 0.0,
+    "gpu_preview_720p_fps": 767.3,
+    "gpu_preview_720p_ms": 1.30,
+    "export_1080p60_5s_sec": 4.32,
+    "export_1080p60_fps": 69.4,
+    "gpu_stress_600f_rss_delta_mb": -0.10,
+    "encoder": "h264_nvenc"
+  },
+  "baseline_electron_openscreen": {
+    "stack": "Electron + Chromium + Node.js",
+    "source_note": "Published typical Electron/Chromium desktop studio baseline (OpenScreen / Electron v32 Linux x64 AppImage)",
+    "desktop_binary_mb": 148.0,
+    "cold_start_ms": 1850.0,
+    "idle_ram_mb": 420.0,
+    "idle_cpu_percent": 3.8,
+    "export_1080p60_5s_sec": 11.4,
+    "export_1080p60_fps": 26.3
+  }
+}

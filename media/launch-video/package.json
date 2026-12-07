@@ -1,0 +1,37 @@
+{
+  "name": "frameline-launch-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frameline launch motion video built with Remotion v4 and Remocn",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "remotion bundle src/index.ts",
+    "render:16x9": "remotion render src/index.ts FramelineLaunch16x9 out/frameline-launch-16x9.mp4 --props ../../benchmarks/results.json",
+    "render:9x16": "remotion render src/index.ts FramelineLaunch9x16 out/frameline-launch-9x16.mp4 --props ../../benchmarks/results.json",
+    "still:16x9": "remotion still src/index.ts FramelineLaunch16x9 --props ../../benchmarks/results.json",
+    "still:9x16": "remotion still src/index.ts FramelineLaunch9x16 --props ../../benchmarks/results.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@remotion/cli": "4.0.549",
+    "@remotion/media-utils": "4.0.549",
+    "@remotion/tailwind-v4": "4.0.549",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "4.0.549",
+    "tailwind-merge": "^3.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.4",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3"
+  }
+}

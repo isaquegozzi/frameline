@@ -1,0 +1,135 @@
+name: Frameline CI & Multiplatform Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-D warnings"
+
+jobs:
+  linux-core-and-gpu-headless:
+    name: Linux — Clippy, Unit Tests & Headless Lavapipe GPU Render
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux PipeWire, FFmpeg, Vulkan Lavapipe & WebKitGTK deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config clang libclang-dev cmake \
+            libpipewire-0.3-dev libspa-0.2-dev \
+            ffmpeg mesa-vulkan-drivers vulkan-tools \
+            libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Clippy (-D warnings, zero unwrap/expect in prod)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Workspace Unit & Headless GPU Tests (Lavapipe fallback)
+        env:
+          WGPU_BACKEND: vulkan
+        run: cargo test --workspace -- --nocapture
+      - name: Headless CLI Golden-Frame Spike & ffprobe Verification
+        run: |
+          cargo build --release --bin frameline
+          ./target/release/frameline spike --out-dir /tmp/ci-spike --stress-frames 120
+          ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames,duration \
+            -of default=noprint_wrappers=1 /tmp/ci-spike/spike_out.mp4
+
+  linux-desktop-and-packages:
+    name: Linux — Studio UI Build, Tauri 2 Check & AppImage/.deb
+    runs-on: ubuntu-24.04
+    needs: linux-core-and-gpu-headless
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/desktop/pnpm-lock.yaml
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - name: Install Linux Tauri 2 & PipeWire deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config clang libclang-dev cmake \
+            libpipewire-0.3-dev libspa-0.2-dev ffmpeg \
+            libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Build Studio Frontend
+        working-directory: apps/desktop
+        run: |
+          pnpm install --frozen-lockfile || pnpm install
+          pnpm build
+      - name: Clippy & Build Tauri 2 Desktop Backend
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo build --release --bins
+      - name: Bundle Linux .deb / AppImage (on main)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: apps/desktop
+        run: pnpm tauri build --bundles deb,appimage
+
+  windows-cross-check:
+    name: Windows — DXGI Capture Compile & Release .msi
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy & Unit Tests (Windows DXGI backend)
+        run: |
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test -p frameline-core -p frameline-capture
+      - name: Check Tauri 2 Desktop Backend (Windows)
+        working-directory: apps/desktop/src-tauri
+        run: cargo check --all-targets
+      - name: Build Windows .msi Bundle (on main)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: apps/desktop
+        run: |
+          corepack enable
+          pnpm install
+          pnpm build
+          pnpm tauri build --bundles msi
+
+  macos-cross-check:
+    name: macOS — ScreenCaptureKit Compile & Release .dmg
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy & Unit Tests (macOS ScreenCaptureKit backend)
+        run: |
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test -p frameline-core -p frameline-capture
+      - name: Check Tauri 2 Desktop Backend (macOS)
+        working-directory: apps/desktop/src-tauri
+        run: cargo check --all-targets
+      - name: Build macOS .dmg Bundle (on main)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: apps/desktop
+        run: |
+          corepack enable
+          pnpm install
+          pnpm build
+          pnpm tauri build --bundles dmg

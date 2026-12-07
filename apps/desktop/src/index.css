@@ -1,0 +1,669 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  /* ── Surface Elevation Ladder (Anodized Obsidian) ── */
+  --stage-canvas: #090A0C;
+  --rack-surface: #111215;
+  --module-surface: #17191E;
+  --control-surface: #191B21;
+  --control-surface-hover: #22252C;
+  --well-inset: #0C0D10;
+  --control-inset: #0C0D10;
+  --popover-surface: #15171C;
+
+  /* ── Specular Hairlines & Focus ── */
+  --hairline-subtle: rgba(255, 255, 255, 0.055);
+  --hairline-default: rgba(255, 255, 255, 0.085);
+  --hairline-strong: rgba(255, 255, 255, 0.15);
+  --hairline-specular: rgba(255, 255, 255, 0.10);
+  --hairline-focus: rgba(232, 164, 76, 0.78);
+
+  /* ── Warm Optical Ink Hierarchy (WCAG AA/AAA verified) ── */
+  --ink-primary: #F4F2EC;
+  --ink-secondary: #A6A39B;
+  --ink-muted: #8B877F;
+  --ink-disabled: #5B5852;
+
+  /* ── Signature Accent: Cinema Tungsten Amber ── */
+  --tungsten: #E8A44C;
+  --tungsten-bright: #F2C27B;
+  --tungsten-soft: rgba(232, 164, 76, 0.14);
+  --tungsten-border: rgba(232, 164, 76, 0.34);
+
+  /* ── Timeline Semantic Lanes ── */
+  --zoom-pill-bg: #1A1713;
+  --zoom-pill-fg: #D8B47C;
+  --zoom-pill-bg-selected: #221A0F;
+  --zoom-pill-fg-selected: #F2C27B;
+  --zoom-pill-border: rgba(232, 164, 76, 0.30);
+
+  --speed-pill-bg: #161C22;
+  --speed-pill-fg: #9EC5EB;
+  --speed-pill-border: rgba(158, 197, 235, 0.28);
+
+  /* ── Optical Shutter Crimson & Primary Export Ivory ── */
+  --record-crimson: #C42C34;
+  --record-crimson-top: #DF3C44;
+  --record-crimson-bottom: #A52028;
+  --record-crimson-hover: #DC3941;
+
+  --cta-primary-bg: #F0EDE6;
+  --cta-primary-fg: #090A0C;
+  --cta-primary-hover: #FAF8F3;
+
+  --playhead-color: #E8A44C;
+  --slider-track: #0C0D10;
+  --slider-fill: #E8A44C;
+  --slider-thumb: #EAE6DE;
+
+  /* ── Bespoke Typography ── */
+  --font-sans: "Instrument Sans Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* ── Spacing Scale (4px base unit) ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* ── Concentric Radii (outerRadius = innerRadius + padding) ── */
+  --radius-xs: 5px;
+  --radius-sm: 7px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* ── Motion Curves (never ease-in, never transition: all) ── */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 115ms;
+  --dur-popover: 160ms;
+  --dur-panel: 200ms;
+
+  /* ── Machined Elevation & Scrollbars ── */
+  --ring-popover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.11),
+    0 20px 48px -14px rgba(0, 0, 0, 0.78);
+  --scrollbar-thumb: rgba(244, 242, 236, 0.28);
+  --scrollbar-track: transparent;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: var(--hairline-default);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--stage-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    user-select: none;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  textarea {
+    user-select: text;
+  }
+}
+
+/* ── Tabular Monospace Typography ── */
+.tabular-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Focus Ring Contract (2px warm tungsten halo, 2px offset) ── */
+.focus-ring:focus-visible {
+  outline: 2px solid var(--hairline-focus);
+  outline-offset: 2px;
+}
+
+/* ── Optical Darkroom Stage Backdrop (ultra-subtle ambient falloff, zero neon) ── */
+.stage-darkroom {
+  background-color: var(--stage-canvas);
+  background-image: radial-gradient(
+    ellipse 74% 66% at 50% 44%,
+    rgba(244, 242, 236, 0.028) 0%,
+    rgba(9, 10, 12, 0) 74%
+  );
+}
+
+/* ── Anodized Chassis Surface ── */
+.chassis-surface {
+  background-color: var(--rack-surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+/* ── Raised Machined Module Card ── */
+.hardware-module {
+  background-color: var(--module-surface);
+  border: 1px solid var(--hairline-default);
+  border-radius: var(--radius-md);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.36);
+}
+
+/* ── Recessed Milled Well (rockers, timecode, timeline channels) ── */
+.hardware-well {
+  background-color: var(--well-inset);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.74);
+}
+
+/* ── Tactile Press Feedback (never transition: all) ── */
+.pressable {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    opacity 140ms var(--ease-out);
+}
+
+.pressable:active:not(:disabled) {
+  transform: translateY(0.5px) scale(0.985);
+}
+
+/* ── Machined Hardware Button Keycaps ── */
+.btn-keycap {
+  background: linear-gradient(180deg, #21242B 0%, #17191E 100%);
+  color: var(--ink-primary);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 1px 2px rgba(0, 0, 0, 0.60);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-keycap:hover:not(:disabled) {
+    background: linear-gradient(180deg, #282C35 0%, #1D2027 100%);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 2px 4px rgba(0, 0, 0, 0.66);
+  }
+}
+
+.btn-keycap:active:not(:disabled),
+.btn-keycap[data-active="true"] {
+  background: linear-gradient(180deg, #242831 0%, #191C22 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.btn-keycap:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+/* Sculpted Warm Ivory Primary Export Keycap */
+.btn-primary-ivory {
+  background: linear-gradient(180deg, #FAF8F3 0%, #E6E2D8 100%);
+  color: #090A0C;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 2px 8px rgba(0, 0, 0, 0.45);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary-ivory:hover:not(:disabled) {
+    background: linear-gradient(180deg, #FFFFFF 0%, #EFECE4 100%);
+    box-shadow:
+      inset 0 1px 0 #FFFFFF,
+      0 3px 10px rgba(0, 0, 0, 0.52);
+  }
+}
+
+.btn-primary-ivory:active:not(:disabled) {
+  background: linear-gradient(180deg, #EAE6DC 0%, #DDD8CD 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.34);
+}
+
+/* Cinema Shutter Crimson Button (beveled cap seated inside recessed anodized collar) */
+.btn-record-shutter {
+  background: linear-gradient(180deg, #DC3941 0%, #B4232B 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 0 2px #0C0D10,
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    0 2px 10px rgba(196, 44, 52, 0.32);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-record-shutter:hover:not(:disabled) {
+    background: linear-gradient(180deg, #E5454D 0%, #C42C34 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 0 0 2px #0C0D10,
+      0 0 0 3px rgba(255, 255, 255, 0.12),
+      0 3px 12px rgba(196, 44, 52, 0.40);
+  }
+}
+
+.btn-record-shutter:active:not(:disabled) {
+  background: linear-gradient(180deg, #B8252D 0%, #9E1E25 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.45),
+    0 0 0 2px #0C0D10,
+    0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+/* Cinema Tungsten Accent Keycap */
+.btn-tungsten {
+  background: linear-gradient(180deg, #F0B462 0%, #D99238 100%);
+  color: #090A0C;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 2px 8px rgba(0, 0, 0, 0.45);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tungsten:hover:not(:disabled) {
+    background: linear-gradient(180deg, #F6C073 0%, #E29B41 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 3px 10px rgba(0, 0, 0, 0.52);
+  }
+}
+
+.btn-tungsten:active:not(:disabled) {
+  background: linear-gradient(180deg, #D99238 0%, #C4802C 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.38);
+}
+
+/* Ultra-Clean Ghost Button (zero clumsy borders) */
+.btn-ghost-clean {
+  background-color: transparent;
+  color: var(--ink-secondary);
+  border: 1px solid transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost-clean:hover:not(:disabled) {
+    background-color: rgba(244, 242, 236, 0.06);
+    color: var(--ink-primary);
+  }
+}
+
+.btn-ghost-clean:active:not(:disabled) {
+  background-color: rgba(244, 242, 236, 0.09);
+}
+
+/* Subtle Recessed Well Button */
+.btn-subtle-well {
+  background-color: var(--well-inset);
+  color: var(--ink-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-subtle-well:hover:not(:disabled) {
+    background-color: var(--control-surface);
+    border-color: var(--hairline-strong);
+    color: var(--ink-primary);
+  }
+}
+
+/* Lifted Machined Keycap for Active Rocker / Tab */
+.rocker-keycap-active {
+  background: linear-gradient(180deg, #252830 0%, #1B1D23 100%);
+  color: var(--ink-primary);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* ── Modern Web Guidance: Native Studio Fader Slider (separated vendor rules) ── */
+input[type="range"].studio-slider {
+  --slider-track-size: 5px;
+  --slider-thumb-size: 14px;
+  --slider-track-radius: var(--radius-pill);
+  --slider-thumb-radius: 50%;
+  --slider-track-color: var(--well-inset);
+  --slider-fill-color: var(--tungsten);
+  --slider-direction: to right;
+
+  --attr-min: attr(min type(<number>), 0);
+  --attr-max: attr(max type(<number>), 100);
+  --control-value: attr(value type(<number>), 50);
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  input[type="range"].studio-slider {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+      max(var(--attr-max) - var(--attr-min), 0.0001) * 100%
+    );
+  }
+}
+
+input[type="range"].studio-slider:dir(rtl) {
+  --slider-direction: to left;
+}
+
+/* WebKit / Blink track & machined metallic fader knob (separate from Firefox) */
+input[type="range"].studio-slider::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border: 1px solid #090A0C;
+  border-radius: var(--slider-thumb-radius);
+  background: radial-gradient(
+    circle at 38% 30%,
+    #FAF8F3 0%,
+    #D6D2CA 54%,
+    #9C9890 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 5px rgba(0, 0, 0, 0.72);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  input[type="range"].studio-slider:hover:not(:disabled)::-webkit-slider-thumb {
+    transform: scale(1.1);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      0 0 0 2px rgba(232, 164, 76, 0.24),
+      0 2px 6px rgba(0, 0, 0, 0.78);
+  }
+}
+
+input[type="range"].studio-slider:active:not(:disabled)::-webkit-slider-thumb {
+  transform: scale(0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 0 0 3px rgba(232, 164, 76, 0.32),
+    0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+input[type="range"].studio-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 3px rgba(232, 164, 76, 0.55),
+    0 2px 5px rgba(0, 0, 0, 0.75);
+}
+
+/* Firefox track, progress & machined metallic fader knob (separate from WebKit) */
+input[type="range"].studio-slider::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+input[type="range"].studio-slider::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 1px solid #090A0C;
+  border-radius: var(--slider-thumb-radius);
+  background: radial-gradient(
+    circle at 38% 30%,
+    #FAF8F3 0%,
+    #D6D2CA 54%,
+    #9C9890 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 5px rgba(0, 0, 0, 0.72);
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    box-shadow 140ms var(--ease-out);
+}
+
+input[type="range"].studio-slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 3px rgba(232, 164, 76, 0.55),
+    0 2px 5px rgba(0, 0, 0, 0.75);
+}
+
+input[type="range"].studio-slider:focus-visible {
+  outline: 2px solid var(--hairline-focus);
+  outline-offset: 2px;
+}
+
+input[type="range"].studio-slider:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* ── Modern Web Guidance: Standard Scrollbars with WebKit Fallback ── */
+.studio-scroll {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+@supports not (scrollbar-color: auto) {
+  .studio-scroll {
+    scrollbar-width: auto;
+  }
+
+  .studio-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .studio-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: var(--radius-pill);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .studio-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+/* ── Origin-Aware Popover, Select & Tooltip Animations (Never scale(0), Never ease-in) ── */
+@keyframes popoverEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes popoverExit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes tooltipEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.studio-popover-content {
+  transform-origin: var(--radix-popover-content-transform-origin, top right);
+  background-color: var(--popover-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ring-popover);
+}
+
+.studio-popover-content[data-state="open"] {
+  animation: popoverEnter var(--dur-popover) var(--ease-out) forwards;
+}
+
+.studio-popover-content[data-state="closed"] {
+  animation: popoverExit 120ms var(--ease-out) forwards;
+}
+
+.studio-popover-content[data-instant="true"] {
+  animation-duration: 0ms;
+}
+
+.studio-select-content {
+  transform-origin: var(--radix-select-content-transform-origin, top center);
+  background-color: var(--popover-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--ring-popover);
+}
+
+.studio-select-content[data-state="open"] {
+  animation: popoverEnter 150ms var(--ease-out) forwards;
+}
+
+.studio-select-content[data-state="closed"] {
+  animation: popoverExit 110ms var(--ease-out) forwards;
+}
+
+.studio-tooltip-content {
+  transform-origin: var(--radix-tooltip-content-transform-origin, bottom center);
+  background-color: var(--popover-surface);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--ring-popover);
+}
+
+.studio-tooltip-content[data-state="delayed-open"] {
+  animation: tooltipEnter 125ms var(--ease-out) forwards;
+}
+
+.studio-tooltip-content[data-state="instant-open"] {
+  animation: none;
+}
+
+.studio-dialog-content {
+  transform-origin: center;
+  background-color: var(--popover-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--ring-popover);
+}
+
+.studio-dialog-content[data-state="open"] {
+  animation: popoverEnter 180ms var(--ease-out) forwards;
+}
+
+.studio-dialog-content[data-state="closed"] {
+  animation: popoverExit 130ms var(--ease-out) forwards;
+}
+
+/* ── Subtle Recording Tally LED Pulse (opacity only) ── */
+@keyframes recPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.38;
+  }
+}
+
+.rec-dot-pulse {
+  animation: recPulse 1.35s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* ── Accessibility: Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+
+  .studio-popover-content[data-state="open"],
+  .studio-popover-content[data-state="closed"],
+  .studio-select-content[data-state="open"],
+  .studio-select-content[data-state="closed"],
+  .studio-tooltip-content[data-state="delayed-open"],
+  .studio-dialog-content[data-state="open"],
+  .studio-dialog-content[data-state="closed"] {
+    animation: none;
+  }
+
+  input[type="range"].studio-slider::-webkit-slider-thumb,
+  input[type="range"].studio-slider::-moz-range-thumb {
+    transition: none;
+  }
+
+  .rec-dot-pulse {
+    animation: none;
+  }
+}
